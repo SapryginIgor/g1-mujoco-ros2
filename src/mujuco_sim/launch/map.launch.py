@@ -16,7 +16,7 @@ REAL_FAST_LIO_CONFIG_FILE = "mid360_real.yaml"
 MAP_DELAY_SECONDS = "8.0"
 SIM_DOMAIN_ID = "1"
 REAL_DOMAIN_ID = "0"
-WS_SRC = os.path.expanduser("~/yushu_ws/src")
+WS_SRC = os.path.expanduser("~/g1-mujoco-ros2-nav-sim-G1-MuJoCo-ROS2-/src")
 SIM_CYCLONEDDS_URI = f"file://{WS_SRC}/mujuco_sim/config/cyclonedds_lo.xml"
 REAL_CYCLONEDDS_URI = ""  # Empty means: keep the shell/Unitree ROS2 network setup.
 

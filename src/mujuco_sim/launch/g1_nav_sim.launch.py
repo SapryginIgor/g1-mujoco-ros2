@@ -1,16 +1,42 @@
 import os
+import subprocess
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, SetEnvironmentVariable
+from launch.actions import (
+    DeclareLaunchArgument,
+    ExecuteProcess,
+    OpaqueFunction,
+    RegisterEventHandler,
+    SetEnvironmentVariable,
+)
 from launch.conditions import IfCondition
+from launch.event_handlers import OnShutdown
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 
-WS_SRC = os.path.expanduser("~/yushu_ws/src")
+WS_SRC = os.path.expanduser("~/g1-mujoco-ros2-nav-sim-G1-MuJoCo-ROS2-/src")
 MUJOCO_ROOT = os.path.join(WS_SRC, "unitree_mujoco")
 MJLAB_ROOT = os.path.join(WS_SRC, "unitree_rl_mjlab")
 MUJUCO_SIM_ROOT = os.path.join(WS_SRC, "mujuco_sim")
+
+
+def _kill_g1_ctrl(context, when):
+    """Kill every g1_ctrl started from this workspace's binary.
+
+    g1_ctrl runs in its own gnome-terminal, which detaches from the launch, so
+    Ctrl+C on the launch never reaches it. Leftover controllers keep sending motor
+    commands to the same simulated robot and fight the new one. Matching
+    "<binary> --network" also hits the terminal's `bash -lc` wrapper, which
+    closes the old g1_ctrl window too.
+    """
+    pattern = LaunchConfiguration("g1_ctrl_bin").perform(context) + " --network"
+    running = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True)
+    pids = running.stdout.split()
+    if pids:
+        print(f"[g1_nav_sim] {when}: stopping {len(pids)} g1_ctrl process(es): {' '.join(pids)}")
+        subprocess.run(["pkill", "-f", pattern], check=False)
+    return []
 
 
 def generate_launch_description():
@@ -77,6 +103,16 @@ def generate_launch_description():
             SetEnvironmentVariable("ROS_DOMAIN_ID", domain),
             SetEnvironmentVariable("RMW_IMPLEMENTATION", "rmw_cyclonedds_cpp"),
             SetEnvironmentVariable("CYCLONEDDS_URI", cyclone_uri),
+            # Clean up g1_ctrl left over from earlier runs before starting a new one,
+            # and again when this launch shuts down (Ctrl+C).
+            OpaqueFunction(function=_kill_g1_ctrl, kwargs={"when": "startup"}),
+            RegisterEventHandler(
+                OnShutdown(
+                    on_shutdown=[
+                        OpaqueFunction(function=_kill_g1_ctrl, kwargs={"when": "shutdown"})
+                    ]
+                )
+            ),
             ExecuteProcess(
                 cmd=[unitree_mujoco_bin],
                 cwd=unitree_mujoco_cwd,

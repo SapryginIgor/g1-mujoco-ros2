@@ -11,6 +11,8 @@ endif()
 
 list(APPEND CMAKE_PREFIX_PATH "/opt/unitree_robotics/lib/cmake")
 find_package(unitree_sdk2 REQUIRED)
+# Prefer the SDK's CycloneDDS over ROS's (DT_RPATH beats LD_LIBRARY_PATH)
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--disable-new-dtags,-rpath,/opt/unitree_robotics/lib")
 find_package(Boost REQUIRED COMPONENTS program_options)
 
 set(MUJOCO_SDK_DIR "$ENV{MUJOCO_DIR}")

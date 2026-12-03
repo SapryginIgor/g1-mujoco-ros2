@@ -36,6 +36,8 @@ include_directories(
 )
 
 link_directories(${UNITREE_SDK2_PREFIX}/lib)
+# Prefer the SDK's CycloneDDS over ROS's (DT_RPATH beats LD_LIBRARY_PATH)
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--disable-new-dtags,-rpath,${UNITREE_SDK2_PREFIX}/lib")
 
 file(GLOB CNPY_SRC ${PROJECT_SOURCE_DIR}/../../thirdparty/cnpy/*.cpp)
 

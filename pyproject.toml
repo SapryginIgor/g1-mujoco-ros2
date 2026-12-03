@@ -1,0 +1,16 @@
+# Python dependencies that ROS 2 Jazzy doesn't ship (used by mujuco_sim/global_localization.py).
+# This is not a Python package, just the recipe for the .venv the node runs in:
+#   uv venv --system-site-packages   # system site-packages: ROS's numpy/yaml/etc. stay visible
+#   uv sync
+# The ROS nodes are started with this venv's python (see LOCALIZATION.md).
+[project]
+name = "g1-sim-localization-env"
+version = "0.1.0"
+description = "Python environment for 3D global localization in the G1 MuJoCo sim"
+requires-python = ">=3.12"
+dependencies = [
+    "open3d>=0.20.0",
+]
+
+[tool.uv]
+package = false
